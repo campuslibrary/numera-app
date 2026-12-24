@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get Numera for Android</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" id="fav">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#FFFFFF;--text:#111111;--line:#E5E5E5;--soft:#666666;--accent:#F97A2A;--on-accent:#FFFFFF}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--text:#EEEEEE;--line:#2A2A2A;--soft:#A3A3A3}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{flex:1 0 auto;display:grid;place-items:center;padding:24px 16px}
+.card{position:relative;width:100%;max-width:344px;padding:24px 20px;border:1px solid var(--line);border-radius:28px;transition:border-color .5s .2s}
+.morphing.card{border-color:transparent;transition:none}
+.head{display:flex;align-items:center}
+.id{flex:0 0 88px;display:flex;flex-direction:column;align-items:center}
+.tile{width:64px;height:64px;border:0;background:none;padding:0;cursor:pointer;position:relative;z-index:2;border-radius:30%;transition:transform .65s cubic-bezier(.16,1,.3,1)}
+.tile svg{width:100%;height:100%;display:block;overflow:visible}
+.badge{fill:url(#g);transition:opacity .5s}
+/* once the splash has moved into place it takes the app icon's colours */
+.card:not(.morphing) .stroke{transition:stroke .5s,opacity .5s}
+.card:not(.morphing) #open,.card:not(.morphing) #close{stroke:#FFF6EE}
+.card:not(.morphing) #slash{stroke:#FDC8A4;opacity:1!important}
+.stroke{fill:none;stroke:var(--accent);stroke-width:31;stroke-linecap:round;stroke-linejoin:round}
+.tile:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+h1{position:relative;font-family:'Nunito',system-ui,sans-serif;font-size:19px;font-weight:800;letter-spacing:-.2px;line-height:1;margin-top:10px;transition:opacity .4s .1s}
+.about{position:relative;flex:1;align-self:stretch;display:flex;align-items:center;border-left:1px solid var(--line);margin-left:12px;padding-left:18px;font-size:14px;line-height:1.55;color:var(--soft);transition:opacity .4s .16s}
+.rise{position:relative;margin-top:28px;display:flex;flex-direction:column;transition:opacity .4s .24s,transform .5s .24s cubic-bezier(.16,1,.3,1)}
+.morphing .tile{transform:translate(var(--dx,0),var(--dy,0)) scale(2.4);transition:none}
+.morphing .badge{opacity:0;transition:none}
+.morphing h1,.morphing .about,.morphing .rise{opacity:0;pointer-events:none;transition:none}
+.morphing .rise{transform:translateY(10px)}
+#meta{font-size:12px;color:var(--soft);min-height:1.5em;line-height:1.5;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;text-align:center}
+#meta span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#meta svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14.5px;text-decoration:none;transition:transform .15s,opacity .2s}
+.btn:hover{opacity:.9}
+.btn.quiet{background:none;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line);margin-top:10px}
+.btn+.btn:not(.quiet){margin-top:10px}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spin{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+[aria-disabled=true] .arrow,.btn.open .arrow,.btn:not([aria-disabled=true]) .spin{display:none}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition:none!important}.spin{animation-duration:1s!important;animation-iteration-count:infinite}}
+.peek{width:100%;margin-bottom:10px;border:0;cursor:pointer;font-family:inherit;background:none;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.peek svg{fill:var(--accent);stroke:none}
+.veil{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.6);backdrop-filter:blur(5px);opacity:0;transition:opacity .4s}
+:root{--sheet:#FFFFFF}
+@media (prefers-color-scheme:dark){:root{--sheet:#141414}}
+.pop{position:fixed;z-index:6;overflow:hidden;background:var(--sheet);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.3);transition:left .5s,top .5s,width .5s,height .5s,border-radius .5s;transition-timing-function:cubic-bezier(.16,1,.3,1)}
+.pop header{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 12px 0 20px;font:800 16px 'Nunito',system-ui,sans-serif}
+.pop header,.pop video{opacity:0;transition:opacity .25s}
+.pop video{display:block;width:calc(100% - 22px);aspect-ratio:1;margin:0 auto;border:1px solid var(--line);border-radius:18px;background:var(--sheet)}
+.pop button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--text);font-size:20px;cursor:pointer}
+.open-pop .veil{opacity:1}
+.open-pop .pop header,.open-pop .pop video{opacity:1;transition-delay:.2s}
+/* split card: orange story panel, white action panel */
+body{background:linear-gradient(#FFF4EB,var(--bg) 70%)}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(#1A0F08,#000 70%)}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--text);opacity:.04;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22260%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2028%2018%2040l12%2012M46%2028l12%2012-12%2012M42%2024%2034%2056%22/%3E%3Cpath%20d%3D%22M160%2022c-10-4-10%208-11%2022s-1%2026-11%2022%22/%3E%3Cpath%20d%3D%22M212%2062h28M219%2062v24M233%2062q0%2022%206%2024%22/%3E%3Cpath%20d%3D%22M106%20108H78l17%2020-17%2020h28%22/%3E%3Cpath%20d%3D%22M172%20122q11-22%2022%200t22%200t22%200%22/%3E%3Cpath%20d%3D%22M34%20186v40h44M38%20218q14-34%2036-26%22/%3E%3Cpath%20d%3D%22M134%20190l6%200%207%2020%2010-36h24%22/%3E%3Cpath%20d%3D%22M214%20186q-9%200-9%209v6q0%207-7%207q7%200%207%207v6q0%209%209%209%22/%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%2254%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M118%20240h14M125%20233v14M236%20140l8%208M244%20140l-8%208%22/%3E%3C/svg%3E") 0 0/260px;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22260%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2028%2018%2040l12%2012M46%2028l12%2012-12%2012M42%2024%2034%2056%22/%3E%3Cpath%20d%3D%22M160%2022c-10-4-10%208-11%2022s-1%2026-11%2022%22/%3E%3Cpath%20d%3D%22M212%2062h28M219%2062v24M233%2062q0%2022%206%2024%22/%3E%3Cpath%20d%3D%22M106%20108H78l17%2020-17%2020h28%22/%3E%3Cpath%20d%3D%22M172%20122q11-22%2022%200t22%200t22%200%22/%3E%3Cpath%20d%3D%22M34%20186v40h44M38%20218q14-34%2036-26%22/%3E%3Cpath%20d%3D%22M134%20190l6%200%207%2020%2010-36h24%22/%3E%3Cpath%20d%3D%22M214%20186q-9%200-9%209v6q0%207-7%207q7%200%207%207v6q0%209%209%209%22/%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%2254%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M118%20240h14M125%20233v14M236%20140l8%208M244%20140l-8%208%22/%3E%3C/svg%3E") 0 0/260px}
+.top{display:flex;justify-content:space-between;align-items:center;flex:none;height:56px;padding:0 20px;background:var(--bg);border-bottom:1px solid var(--line);transition:opacity .4s}
+.brand{display:flex;align-items:center;gap:8px;font:800 17px 'Nunito',system-ui,sans-serif}
+.brand svg{width:28px;height:28px}
+.tag{font-size:12.5px;color:var(--soft)}
+main{padding:24px 14px}
+.card{display:grid;max-width:420px;padding:0;border:1px solid var(--line);border-radius:30px;background:var(--bg);box-shadow:0 30px 60px -30px rgba(0,0,0,.3)}
+.side{position:relative;z-index:2;padding:32px 28px;border-radius:29px 29px 0 0;background:linear-gradient(160deg,#FF9A5A,#FF6A2B 45%,#EA5A18);color:#fff}
+.deco{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.deco i{position:absolute;border-radius:50%;background:rgba(255,255,255,.09)}
+.deco i:first-child{width:280px;height:280px;right:-90px;top:-130px}
+.deco i:last-child{width:220px;height:220px;left:-90px;bottom:-130px}
+.tile{display:block;width:96px;height:96px;padding:12px;border-radius:28px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 18px 30px -12px rgba(120,40,0,.45);transition:transform .65s cubic-bezier(.16,1,.3,1),background .4s,box-shadow .4s}
+.card .tile .badge{opacity:0}
+.card:not(.morphing) .stroke{stroke:#fff!important}
+.card:not(.morphing) #slash{opacity:.75!important}
+.side h1{font-size:30px;line-height:1.15;margin-top:24px}
+.side .about{display:block;border:0;margin:10px 0 0;padding:0;font-size:15px;line-height:1.65;color:rgba(255,255,255,.93);max-width:36ch}
+.panel{display:flex;flex-direction:column;justify-content:center;padding:32px 28px;text-align:center}
+h2{font:800 24px 'Nunito',system-ui,sans-serif;letter-spacing:-.4px}
+.sub{margin-top:8px;color:var(--soft);font-size:15px}
+h2,.sub{transition:opacity .4s .2s}
+.rise{margin-top:24px}
+.rise .btn{height:58px;border-radius:16px;margin:0 0 12px!important}
+.rise .btn.peek{background:var(--text);color:var(--bg);box-shadow:none}
+#dl{box-shadow:0 14px 24px -12px rgba(249,122,42,.8)}
+.note{font-size:13px;color:var(--soft);line-height:1.5}
+.rise #meta{min-height:56px;align-items:center;margin:20px 0 0;padding-top:20px;border-top:1px solid var(--line);gap:8px;font-size:12.5px}
+#meta span{padding:8px 12px;border-radius:99px;background:rgba(249,122,42,.11);color:#E8590C;font-weight:600}
+.morphing.card{background:transparent;box-shadow:none}
+.morphing .side{background:transparent}
+.morphing :is(.deco,h2,.sub){opacity:0}
+.morphing .tile{background:transparent;box-shadow:none;transform:translate(var(--dx,0),var(--dy,0)) scale(2)}
+body:has(.morphing) .top{opacity:0;transition:none}
+@media (max-width:759px) and (max-height:820px){
+  main{padding:12px}
+  .side{padding:20px 22px}
+  .tile{width:64px;height:64px;border-radius:20px;padding:8px}
+  .side h1{font-size:23px;margin-top:14px}
+  .side .about{font-size:13.5px;margin-top:6px;line-height:1.5}
+  .panel{padding:18px 22px}
+  .sub{margin-top:2px}
+  .rise{margin-top:14px}
+  .rise .btn{height:48px;margin-bottom:8px!important}
+  .rise #meta{min-height:48px;margin-top:12px;padding-top:12px}
+}
+@media (min-width:760px){
+  .card{max-width:990px;grid-template-columns:1fr 1fr;min-height:480px}
+  .side{display:flex;flex-direction:column;justify-content:center;padding:44px;border-radius:29px 0 0 29px}
+  .tile{width:132px;height:132px;border-radius:36px}
+  .side h1{font-size:34px}
+  .panel{padding:40px 52px}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><span class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="92.5 92 327 327"><defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="10.5" y1="10" x2="501.5" y2="501"><stop offset="0" stop-color="#FFBC76"/><stop offset=".5" stop-color="#FB9148"/><stop offset="1" stop-color="#F97222"/></linearGradient></defs><path transform="translate(256 256) scale(.7676) translate(-256 -256)" d="M323.3,43.0C365.3,43.0 386.2,43.0 408.8,50.1C433.5,59.1 452.9,78.5 461.9,103.2C469.0,125.8 469.0,146.7 469.0,188.7L469.0,323.3C469.0,365.3 469.0,386.2 461.9,408.8C452.9,433.5 433.5,452.9 408.8,461.9C386.2,469.0 365.3,469.0 323.3,469.0L188.7,469.0C146.7,469.0 125.8,469.0 103.2,461.9C78.5,452.9 59.1,433.5 50.1,408.8C43.0,386.2 43.0,365.3 43.0,323.3L43.0,188.7C43.0,146.7 43.0,125.8 50.1,103.2C59.1,78.5 78.5,59.1 103.2,50.1C125.8,43.0 146.7,43.0 188.7,43.0Z" fill="url(#hg)"/><path d="M278 180 234 331" fill="none" stroke="#FDC8A4" stroke-width="31" stroke-linecap="round"/><path d="M199 204 148 256 199 307M313 204 364 256 313 307" fill="none" stroke="#FFF6EE" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/></svg>Numera</span><span class="tag">For Android</span></header>
+<main>
+  <div class="card morphing" id="main">
+    <div class="side">
+      <div class="deco" aria-hidden="true"><i></i><i></i></div>
+      <button class="tile" id="logo" type="button" aria-label="Replay logo animation"><svg viewBox="92.5 92 327 327" aria-hidden="true"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10.5" y1="10" x2="501.5" y2="501"><stop offset="0" stop-color="#FFBC76"/><stop offset=".5" stop-color="#FB9148"/><stop offset="1" stop-color="#F97222"/></linearGradient></defs><path class="badge" transform="translate(256 256) scale(.7676) translate(-256 -256)" d="M323.3,43.0C365.3,43.0 386.2,43.0 408.8,50.1C433.5,59.1 452.9,78.5 461.9,103.2C469.0,125.8 469.0,146.7 469.0,188.7L469.0,323.3C469.0,365.3 469.0,386.2 461.9,408.8C452.9,433.5 433.5,452.9 408.8,461.9C386.2,469.0 365.3,469.0 323.3,469.0L188.7,469.0C146.7,469.0 125.8,469.0 103.2,461.9C78.5,452.9 59.1,433.5 50.1,408.8C43.0,386.2 43.0,365.3 43.0,323.3L43.0,188.7C43.0,146.7 43.0,125.8 50.1,103.2C59.1,78.5 78.5,59.1 103.2,50.1C125.8,43.0 146.7,43.0 188.7,43.0Z"/><path class="stroke" id="slash" d="M256 176.85V334.15"/><path class="stroke" id="open" d="M199 204 148 256 199 307"/><path class="stroke" id="close" d="M313 204 364 256 313 307"/></svg></button>
+      <h1>Code and maths, offline</h1>
+      <p class="about">Write Fortran, solve integrals and draw 3D plots on your phone. No internet needed.</p>
+    </div>
+    <div class="panel">
+    <h2>Get Numera</h2>
+    <p class="sub">For Android phones</p>
+    <div class="rise">
+      
+      <button class="btn peek" id="peek" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>App preview</button>
+      <a class="btn" id="dl" draggable="false" aria-disabled="true">
+        <span class="spin"></span>
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/></svg>
+        <span id="label">Download APK</span>
+      </a>
+      <p class="note">If Android asks, allow installs from your browser.</p>
+      <p id="meta" aria-live="polite">Checking the latest version</p>
+    </div>
+    </div>
+  </div>
+</main>
+<div id="modal" hidden>
+  <div class="veil" id="veil"></div>
+  <div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="App preview">
+    <header><span>App preview</span><button id="shut" type="button" aria-label="Close preview">×</button></header>
+    <video id="trailer" loop playsinline controls preload="none"></video>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+// Same timing as SplashView.kt: cursor blinks, tilts into the slash, < and > spring out.
+const part=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+const smooth=x=>x*x*(3-2*x);
+const spring=x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
+function draw(ms){
+  const tilt=smooth(part(ms,620,900)),out=part(ms,850,1350),inward=55*(1-spring(out));
+  $('slash').setAttribute('transform','rotate('+16.25*tilt+' 256 255.5)');
+  $('slash').style.opacity=ms>=260&&ms<420?0:1-.45*tilt;
+  [['open',1],['close',-1]].forEach(([id,dir])=>{
+    $(id).setAttribute('transform','translate('+dir*inward+' 0)');
+    $(id).style.opacity=smooth(part(ms,850,1050));
+  });
+}
+const END=1600;
+$('fav').href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="92.5 92 327 327"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10.5" y1="10" x2="501.5" y2="501"><stop offset="0" stop-color="#FFBC76"/><stop offset=".5" stop-color="#FB9148"/><stop offset="1" stop-color="#F97222"/></linearGradient></defs><path transform="translate(256 256) scale(.7676) translate(-256 -256)" d="M323.3,43.0C365.3,43.0 386.2,43.0 408.8,50.1C433.5,59.1 452.9,78.5 461.9,103.2C469.0,125.8 469.0,146.7 469.0,188.7L469.0,323.3C469.0,365.3 469.0,386.2 461.9,408.8C452.9,433.5 433.5,452.9 408.8,461.9C386.2,469.0 365.3,469.0 323.3,469.0L188.7,469.0C146.7,469.0 125.8,469.0 103.2,461.9C78.5,452.9 59.1,433.5 50.1,408.8C43.0,386.2 43.0,365.3 43.0,323.3L43.0,188.7C43.0,146.7 43.0,125.8 50.1,103.2C59.1,78.5 78.5,59.1 103.2,50.1C125.8,43.0 146.7,43.0 188.7,43.0Z" fill="url(#g)"/><path d="M278 180 234 331" fill="none" stroke="#FDC8A4" stroke-width="31" stroke-linecap="round"/><path d="M199 204 148 256 199 307M313 204 364 256 313 307" fill="none" stroke="#FFF6EE" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+let playing=false;
+function morph(){
+  $('logo').style.visibility='';
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw(END);$('main').classList.remove('morphing');return}
+  if(playing)return;
+  playing=true;
+  const logo=$('logo'),card=$('main');
+  logo.style.setProperty('--dx',innerWidth/2-logo.getBoundingClientRect().left-logo.getBoundingClientRect().width/2+'px');
+  logo.style.setProperty('--dy',innerHeight/2-logo.getBoundingClientRect().top-logo.getBoundingClientRect().height/2+'px');
+  $('main').classList.add('morphing');
+  draw(0);
+  let start;
+  requestAnimationFrame(function tick(t){
+    start??=t;
+    draw(Math.min(END,t-start));
+    if(t-start<END)return requestAnimationFrame(tick);
+    setTimeout(()=>{$('main').classList.remove('morphing');playing=false},300);
+  });
+}
+$('logo').onclick=morph;
+$('logo').style.visibility='hidden';
+draw(END);
+Promise.race([(document.readyState==='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r))).then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(morph,120));
+function show(r){
+  $('meta').innerHTML=[
+    ['Version',r.version,'M3 12V4h8l10 10-8 8L3 12Zm5-3.5h.01'],
+    ['Released',r.date,'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5'],
+    ['Size',r.size,'M4 5h16v14H4zM4 14h16M8 17h.01']
+  ].map(([label,value,d])=>'<span role="group" aria-label="'+label+' '+value+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+value+'</span>').join('');
+  release=r;
+  buttons();
+}
+document.addEventListener('contextmenu',e=>{if(e.target.closest('a'))e.preventDefault()});
+const RELEASE={version:'0.27',size:'48.2 MB',date:'24 Dec 2026',url:'https://github.com/brainorbit/app-numera/releases/download/v0.27/Numera-v0.27.apk'};
+// If the action did not fill that in, ask GitHub for the newest release
+async function latest(){
+  try{
+    const r=await(await fetch('https://api.github.com/repos/brainorbit/app-numera/releases/latest')).json();
+    const a=r.assets.find(a=>a.name.endsWith('.apk'));
+    show({version:r.tag_name.replace(/^v/,''),size:(a.size/1048576).toFixed(1)+' MB',url:a.browser_download_url,
+      date:new Date(r.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});
+  }catch(e){
+    $('meta').textContent='No release is available yet';
+    $('dl').querySelector('.spin').remove();
+  }
+}
+// Which button to show depends on what is on the phone
+const APP='com.sleepyhead.numera';
+let release=null,installed=null; // installed: the version on this phone, when the browser can tell
+const code=/^[\w-]+$/.test(location.hash.slice(1))?location.hash.slice(1):'';
+// opens the app; the query hands over shared code, or asks the app to update itself
+const openLink=(query=code?'?c='+code:'')=>'intent://brainorbit.github.io/app-numera/'+query+'#Intent;scheme=https;package='+APP+';S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
+const older=(a,b)=>a.localeCompare(b,undefined,{numeric:true})<0;
+const extra=document.createElement('a'); // second button, above the main one
+extra.className='btn';
+function buttons(){
+  const dl=$('dl'),update=installed&&release&&older(installed,release.version),open=installed&&!update;
+  dl.classList.toggle('open',!!open);
+  $('label').textContent=open?(code?'Open in Numera':'Open Numera'):update?'Update Numera':'Download APK';
+  if(open)dl.href=openLink();else if(update)dl.href=openLink('?update=1');else if(release)dl.href=release.url;
+  if(open||release)dl.removeAttribute('aria-disabled');
+  // next to Update (or Download, for a shared link the browser can't check) offer to open the app
+  if(update||(code&&!installed)){
+    extra.textContent=code?'Open in Numera':'Open Numera';extra.href=openLink();
+    // Update is the main action, so Open sits below it in a quieter style
+    extra.classList.toggle('quiet',!!update);
+    update?dl.after(extra):dl.before(extra);
+  }else extra.remove();
+}
+async function detect(){
+  try{
+    const app=(await navigator.getInstalledRelatedApps?.()||[]).find(a=>a.id===APP);
+    installed=app?app.version||'':null;
+    if(installed==='')installed=release?release.version:null; // installed, version unknown: just offer Open
+  }catch(e){installed=null}
+  buttons();
+}
+if(RELEASE)show(RELEASE);
+else latest();
+buttons();
+detect();
+// check again when the visitor comes back after installing or updating
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)detect()});
+// the trailer follows the light or dark theme
+const dark=matchMedia('(prefers-color-scheme:dark)');
+function theme(){
+  const t=dark.matches?'dark':'light',v=$('trailer');
+  if(v.dataset.theme===t)return;
+  v.dataset.theme=t;v.poster='media/poster-'+t+'.webp';v.src='media/trailer-'+t+'.mp4';
+}
+dark.addEventListener('change',()=>{theme();if(!$('modal').hidden)$('trailer').play().catch(()=>{})});
+// the App preview button morphs into the pop-up, and back again
+let closing=0;
+function place(full){
+  const r=$('peek').getBoundingClientRect(),w=Math.min(innerWidth-24,560,innerHeight-80),h=w+44; // header + square video + margin
+  Object.assign($('pop').style,full
+    ?{left:(innerWidth-w)/2+'px',top:(innerHeight-h)/2+'px',width:w+'px',height:h+'px',borderRadius:'28px'}
+    :{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:'99px'});
+}
+function openPreview(){
+  theme();clearTimeout(closing);$('modal').hidden=false;place(false);$('pop').offsetWidth;
+  $('peek').style.visibility='hidden';$('modal').classList.add('open-pop');place(true);
+  const v=$('trailer');v.currentTime=0;v.muted=false;v.volume=1;v.play().catch(()=>{}); // never muted: if a browser blocks it, the play button starts it with sound
+  $('shut').focus({preventScroll:true});
+}
+function closePreview(){
+  $('trailer').pause();$('modal').classList.remove('open-pop');place(false);
+  closing=setTimeout(()=>{$('modal').hidden=true;$('peek').style.visibility='';$('peek').focus({preventScroll:true})},500);
+}
+$('peek').onclick=openPreview;$('shut').onclick=$('veil').onclick=closePreview;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closePreview()});
+addEventListener('resize',()=>{if($('modal').classList.contains('open-pop'))place(true)});
+</script>
+</body>
+</html>
