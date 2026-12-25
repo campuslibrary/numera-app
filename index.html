@@ -208,17 +208,26 @@ function show(r){
   buttons();
 }
 document.addEventListener('contextmenu',e=>{if(e.target.closest('a'))e.preventDefault()});
-const RELEASE={version:'0.27',size:'48.2 MB',date:'24 Dec 2026',url:'https://github.com/brainorbit/app-numera/releases/download/v0.27/Numera-v0.27.apk'};
-// If the action did not fill that in, ask GitHub for the newest release
+// The repository whose GitHub Releases hold the APK. Change this one line if releases move.
+const REPO='campuslibrary/numera-app';
+const RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest';
+let failed=false; // true when GitHub could not be asked for the newest release
+// Ask GitHub for the newest release on every visit, so this page never needs editing
 async function latest(){
   try{
-    const r=await(await fetch('https://api.github.com/repos/brainorbit/app-numera/releases/latest')).json();
-    const a=r.assets.find(a=>a.name.endsWith('.apk'));
+    const res=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{signal:AbortSignal.timeout?.(8000)});
+    if(!res.ok)throw new Error('GitHub answered '+res.status);
+    const r=await res.json();
+    const a=r.assets.find(a=>a.name.toLowerCase().endsWith('.apk'));
+    if(!a)throw new Error('The latest release has no APK');
     show({version:r.tag_name.replace(/^v/,''),size:(a.size/1048576).toFixed(1)+' MB',url:a.browser_download_url,
       date:new Date(r.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});
+    detect();
   }catch(e){
-    $('meta').textContent='No release is available yet';
-    $('dl').querySelector('.spin').remove();
+    // rate limit, offline, etc: the button then opens the releases page instead
+    failed=true;
+    $('meta').textContent='Version details are unavailable. Download from the releases page.';
+    buttons();
   }
 }
 // Which button to show depends on what is on the phone
@@ -226,16 +235,17 @@ const APP='com.sleepyhead.numera';
 let release=null,installed=null; // installed: the version on this phone, when the browser can tell
 const code=/^[\w-]+$/.test(location.hash.slice(1))?location.hash.slice(1):'';
 // opens the app; the query hands over shared code, or asks the app to update itself
-const openLink=(query=code?'?c='+code:'')=>'intent://brainorbit.github.io/app-numera/'+query+'#Intent;scheme=https;package='+APP+';S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
+const openLink=(query=code?'?c='+code:'')=>'intent://campuslibrary.github.io/numera-app/'+query+'#Intent;scheme=https;package='+APP+';S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
 const older=(a,b)=>a.localeCompare(b,undefined,{numeric:true})<0;
 const extra=document.createElement('a'); // second button, above the main one
 extra.className='btn';
 function buttons(){
   const dl=$('dl'),update=installed&&release&&older(installed,release.version),open=installed&&!update;
   dl.classList.toggle('open',!!open);
+  if(failed)dl.querySelector('.spin')?.remove();
   $('label').textContent=open?(code?'Open in Numera':'Open Numera'):update?'Update Numera':'Download APK';
-  if(open)dl.href=openLink();else if(update)dl.href=openLink('?update=1');else if(release)dl.href=release.url;
-  if(open||release)dl.removeAttribute('aria-disabled');
+  if(open)dl.href=openLink();else if(update)dl.href=openLink('?update=1');else if(release)dl.href=release.url;else if(failed)dl.href=RELEASES_PAGE;
+  if(open||release||failed)dl.removeAttribute('aria-disabled');
   // next to Update (or Download, for a shared link the browser can't check) offer to open the app
   if(update||(code&&!installed)){
     extra.textContent=code?'Open in Numera':'Open Numera';extra.href=openLink();
@@ -252,9 +262,8 @@ async function detect(){
   }catch(e){installed=null}
   buttons();
 }
-if(RELEASE)show(RELEASE);
-else latest();
 buttons();
+latest();
 detect();
 // check again when the visitor comes back after installing or updating
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)detect()});
