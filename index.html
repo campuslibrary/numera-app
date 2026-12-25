@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" id="fav">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&display=swap" rel="stylesheet">
 <style>
@@ -43,16 +42,10 @@ h1{position:relative;font-family:'Nunito',system-ui,sans-serif;font-size:19px;fo
 a{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14.5px;text-decoration:none;transition:transform .15s,opacity .2s}
 .btn:hover{opacity:.9}
-.btn.quiet{background:none;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line);margin-top:10px}
-.btn+.btn:not(.quiet){margin-top:10px}
 .btn:active{transform:scale(.97)}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.spin{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
-[aria-disabled=true] .arrow,.btn.open .arrow,.btn:not([aria-disabled=true]) .spin{display:none}
-@keyframes spin{to{transform:rotate(1turn)}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition:none!important}.spin{animation-duration:1s!important;animation-iteration-count:infinite}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition:none!important}}
 .peek{width:100%;margin-bottom:10px;border:0;cursor:pointer;font-family:inherit;background:none;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
 .peek svg{fill:var(--accent);stroke:none}
 .veil{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.6);backdrop-filter:blur(5px);opacity:0;transition:opacity .4s}
@@ -140,10 +133,9 @@ body:has(.morphing) .top{opacity:0;transition:none}
     <div class="rise">
       
       <button class="btn peek" id="peek" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>App preview</button>
-      <a class="btn" id="dl" draggable="false" aria-disabled="true">
-        <span class="spin"></span>
+      <a class="btn" id="dl" draggable="false" href="https://github.com/campuslibrary/numera-app/releases/download/v0.28/Numera-v0.28.apk">
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/></svg>
-        <span id="label">Download APK</span>
+        <span>Download APK</span>
       </a>
       <p class="note">If Android asks, allow installs from your browser.</p>
       <p id="meta" aria-live="polite">Checking the latest version</p>
@@ -204,15 +196,12 @@ function show(r){
     ['Released',r.date,'M4 6h16v15H4zM4 10h16M8 3v5m8-5v5'],
     ['Size',r.size,'M4 5h16v14H4zM4 14h16M8 17h.01']
   ].map(([label,value,d])=>'<span role="group" aria-label="'+label+' '+value+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+value+'</span>').join('');
-  release=r;
-  buttons();
+  $('dl').href=r.url;
 }
 document.addEventListener('contextmenu',e=>{if(e.target.closest('a'))e.preventDefault()});
-// The repository whose GitHub Releases hold the APK. Change this one line if releases move.
+// The repository whose GitHub Releases hold the APK
 const REPO='campuslibrary/numera-app';
-const RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest';
-let failed=false; // true when GitHub could not be asked for the newest release
-// Ask GitHub for the newest release on every visit, so this page never needs editing
+// The button already links to an APK in the HTML above. This swaps in the newest one.
 async function latest(){
   try{
     const res=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{signal:AbortSignal.timeout?.(8000)});
@@ -222,51 +211,11 @@ async function latest(){
     if(!a)throw new Error('The latest release has no APK');
     show({version:r.tag_name.replace(/^v/,''),size:(a.size/1048576).toFixed(1)+' MB',url:a.browser_download_url,
       date:new Date(r.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})});
-    detect();
   }catch(e){
-    // rate limit, offline, etc: the button then opens the releases page instead
-    failed=true;
-    $('meta').textContent='Version details are unavailable. Download from the releases page.';
-    buttons();
+    $('meta').hidden=true; // keep the built-in link, and show no version details that might be wrong
   }
 }
-// Which button to show depends on what is on the phone
-const APP='com.sleepyhead.numera';
-let release=null,installed=null; // installed: the version on this phone, when the browser can tell
-const code=/^[\w-]+$/.test(location.hash.slice(1))?location.hash.slice(1):'';
-// opens the app; the query hands over shared code, or asks the app to update itself
-const openLink=(query=code?'?c='+code:'')=>'intent://campuslibrary.github.io/numera-app/'+query+'#Intent;scheme=https;package='+APP+';S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
-const older=(a,b)=>a.localeCompare(b,undefined,{numeric:true})<0;
-const extra=document.createElement('a'); // second button, above the main one
-extra.className='btn';
-function buttons(){
-  const dl=$('dl'),update=installed&&release&&older(installed,release.version),open=installed&&!update;
-  dl.classList.toggle('open',!!open);
-  if(failed)dl.querySelector('.spin')?.remove();
-  $('label').textContent=open?(code?'Open in Numera':'Open Numera'):update?'Update Numera':'Download APK';
-  if(open)dl.href=openLink();else if(update)dl.href=openLink('?update=1');else if(release)dl.href=release.url;else if(failed)dl.href=RELEASES_PAGE;
-  if(open||release||failed)dl.removeAttribute('aria-disabled');
-  // next to Update (or Download, for a shared link the browser can't check) offer to open the app
-  if(update||(code&&!installed)){
-    extra.textContent=code?'Open in Numera':'Open Numera';extra.href=openLink();
-    // Update is the main action, so Open sits below it in a quieter style
-    extra.classList.toggle('quiet',!!update);
-    update?dl.after(extra):dl.before(extra);
-  }else extra.remove();
-}
-async function detect(){
-  try{
-    const app=(await navigator.getInstalledRelatedApps?.()||[]).find(a=>a.id===APP);
-    installed=app?app.version||'':null;
-    if(installed==='')installed=release?release.version:null; // installed, version unknown: just offer Open
-  }catch(e){installed=null}
-  buttons();
-}
-buttons();
 latest();
-detect();
-// check again when the visitor comes back after installing or updating
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)detect()});
 // the trailer follows the light or dark theme
 const dark=matchMedia('(prefers-color-scheme:dark)');
 function theme(){
